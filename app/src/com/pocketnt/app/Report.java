@@ -147,6 +147,37 @@ final class Report {
         }, "report").start();
     }
 
+    // ---- A live copy of the running session log ----
+
+    private static Uri liveUri;
+
+    /** Copies the running session log to Download/PocketNT/live.log while Windows runs. */
+    static void live(Context ctx, Kernel kernel) {
+        try {
+            File f = kernel.log();
+            if (!f.isFile()) return;
+            Uri file = liveUri;
+            if (file == null) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, "live.log");
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER);
+                file = ctx.getContentResolver().insert(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+                if (file == null) return;
+                liveUri = file;
+            }
+            try (OutputStream to = ctx.getContentResolver().openOutputStream(file, "wt")) {
+                if (to == null) return;
+                try (InputStream from = new FileInputStream(f)) {
+                    byte[] buf = new byte[1 << 16];
+                    for (int n; (n = from.read(buf)) > 0; ) to.write(buf, 0, n);
+                }
+            }
+        } catch (Exception e) {
+            android.util.Log.i(Kernel.TAG, "live log: " + e);
+        }
+    }
+
     private static Uri write(Context ctx, String name, String report, Kernel kernel) throws IOException {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
