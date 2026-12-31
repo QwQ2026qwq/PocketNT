@@ -30,7 +30,7 @@ fi
 rm -rf "$OUT"
 mkdir -p "$OUT/res" "$OUT/classes" "$OUT/dex" "$OUT/apk/lib/arm64-v8a" "$OUT/apk/assets"
 
-ID="${POCKETNT_APP_ID:-com.pocketnt.app}"
+ID="${POCKETNT_APP_ID:-com.qwq.pocketnt}"
 RES="$ROOT/app/res"
 if [ "$ID" != "com.pocketnt.app" ]; then
   # A build beside the usual one says so in its name.
