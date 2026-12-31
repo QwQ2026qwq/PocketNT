@@ -167,8 +167,7 @@ final class VulkanDrivers {
     static void giveUp(Context ctx) {
         Entry active = activeEntry(ctx);
         if (active == null || tries(active).length() < 2) return;
-        fallbackToSystem(ctx, active, "it ended twice before it drew anything");
-        Gpu.reset(ctx);
+        Log.i(Kernel.TAG, "custom Vulkan driver ended twice before it drew anything: " + active.name);
     }
 
     private static File tries(Entry e) {
