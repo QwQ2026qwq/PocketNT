@@ -441,6 +441,29 @@ final class VulkanDrivers {
         }, "pocketnt-driver-import").start();
     }
 
+    /** Installs the driver that comes with the app (assets/panvk9300.zip) once, when no driver is chosen. */
+    static void installBundled(Context ctx) {
+        SharedPreferences sp = prefs(ctx);
+        if (sp.getBoolean("bundled driver tried", false)) return;
+        String cur = sp.getString(PREF_KEY, "");
+        if (cur != null && !cur.isEmpty()) { sp.edit().putBoolean("bundled driver tried", true).apply(); return; }
+        try (InputStream in = ctx.getAssets().open("panvk9300.zip")) {
+            File tmp = File.createTempFile("vkdriver-bundled-", ".zip", ctx.getCacheDir());
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[1 << 16];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            Entry e = importUri(ctx, Uri.fromFile(tmp));
+            tmp.delete();
+            sp.edit().putString(PREF_KEY, e.id).putBoolean("bundled driver tried", true).commit();
+            Log.i(Kernel.TAG, "bundled Vulkan driver installed: " + e.name);
+        } catch (Exception e) {
+            sp.edit().putBoolean("bundled driver tried", true).commit();
+            Log.i(Kernel.TAG, "bundled Vulkan driver not installed: " + e);
+        }
+    }
+
     private static Entry importUri(Context ctx, Uri uri) throws IOException {
         String fileName = WindowsFiles.nameOf(ctx, uri);
         if (fileName == null || fileName.isEmpty()) fileName = "driver";
