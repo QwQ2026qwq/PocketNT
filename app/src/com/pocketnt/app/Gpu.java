@@ -59,10 +59,8 @@ final class Gpu {
                 if (custom != null) {
                     said = probe(app, custom.library.getAbsolutePath(), true);
                     if (!said.endsWith("\nok")) {
-                        // Custom driver crashed (SIGSEGV/SIGABRT/SIGBUS), hung, or failed --probe:
-                        // revert to Android's system driver once and re-probe so Windows starts cleanly.
-                        VulkanDrivers.fallbackToSystem(app, custom, failureReason(said));
-                        said = probe(app, "system", false);
+                        // Keep the driver the user chose: never revert to the system driver.
+                        Log.i(Kernel.TAG, "custom Vulkan driver probe failed: " + failureReason(said));
                     }
                 } else {
                     said = probe(app, VulkanDrivers.envValue(app), false);
