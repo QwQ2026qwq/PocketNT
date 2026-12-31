@@ -685,6 +685,14 @@ NTSYS(NtRaiseException) {
         }
         load_context(c, ctx);
         dump_state(c.uc, 0);  // a user's log says where it was
+        {  // the stack, so that the caller of the raise can be found
+            const u64 sp = uc_sp(c.uc);
+            for (int i = 0; i < 64; ++i) {
+                const u64 at = sp + 8ull * static_cast<u64>(i);
+                if (!AddressSpace::get().readable(at, 8)) break;
+                logf("  stack[%02d] %016llx", i, (unsigned long long)*gp<u64>(at));
+            }
+        }
         exit_process(rec.ExceptionCode);
     }
     load_context(c, ctx);
