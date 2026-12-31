@@ -56,6 +56,7 @@ public final class MainActivity extends PanelActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        new Thread(() -> VulkanDrivers.installBundled(getApplicationContext()), "pocketnt-bundled-driver").start();
         KeyboardLayouts.ensureDefaults(this);
         turn();
         boolean fresh = state == null && !session.running();
