@@ -249,7 +249,7 @@ final class Kernel {
         pb.environment().put("POCKETNT_PRIVATE_GROUP", "1");
         pb.environment().put("POCKETNT_DPI", String.valueOf(dpi));
         pb.environment().put("POCKETNT_HZ", String.valueOf(Refresh.rate(ctx)));
-        pb.environment().put("POCKETNT_LOG_LIMIT", "2000000");
+        pb.environment().put("POCKETNT_LOG_LIMIT", "500000000");
         pb.environment().put("POCKETNT_SERVICES", Services.setting(ctx));
         pb.environment().put("POCKETNT_KEYBOARD_EXTRA", KeyboardLayouts.setting(ctx));
         pb.environment().put("POCKETNT_CTRL_SHIFT_LAYOUT", KeyboardLayouts.switchWithCtrlShift(ctx) ? "1" : "0");
